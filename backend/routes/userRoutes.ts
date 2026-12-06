@@ -292,6 +292,10 @@ userRouter.post('/:id/follow', requireAuth, (req, res, next) => {
       currentUser: sanitizedCurrentUser,
       targetUser: sanitizedTargetUser,
     });
+    } catch (err) {
+    next(err);
+  }
+});
 // PATCH /api/users/:id/lock - Admin locks or unlocks user account
 userRouter.patch('/:id/lock', requireAdmin, (req, res, next) => {
   try {
