@@ -261,6 +261,12 @@ userRouter.post('/:id/follow', requireAuth, (req, res, next) => {
     db.state.users = db.state.users.map((u) => {
       if (u._id === currentUserId) return { ...u, following: nextFollowing };
       if (u._id === targetUser._id) return { ...u, followers: nextFollowers };
+      const updatedCurrentUser = { ...currentUser, following: nextFollowing };
+    const updatedTargetUser = { ...targetUser, followers: nextFollowers };
+
+    db.state.users = db.state.users.map((u) => {
+      if (u._id === currentUserId) return updatedCurrentUser;
+      if (u._id === targetUser._id) return updatedTargetUser;
       return u;
     });
 
@@ -279,16 +285,17 @@ userRouter.post('/:id/follow', requireAuth, (req, res, next) => {
 
     db.save();
 
+    const sanitizedCurrentUser = db.sanitizeUser(updatedCurrentUser);
+    const sanitizedTargetUser = db.sanitizeUser(updatedTargetUser);
+
     res.status(200).json({
       following: !isCurrentlyFollowing,
       targetFollowers: nextFollowers,
       userFollowing: nextFollowing,
+      user: sanitizedCurrentUser,
+      currentUser: sanitizedCurrentUser,
+      targetUser: sanitizedTargetUser,
     });
-  } catch (err) {
-    next(err);
-  }
-});
-
 // PATCH /api/users/:id/lock - Admin locks or unlocks user account
 userRouter.patch('/:id/lock', requireAdmin, (req, res, next) => {
   try {
