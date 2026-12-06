@@ -153,17 +153,27 @@ export const FeedPage: React.FC<FeedPageProps> = ({ mode }) => {
     if (followBusyId) return;
     setFollowBusyId(targetUserId);
     try {
-      const res = await apiRequest<{ following: boolean; user: User }>(
-        `/api/users/${targetUserId}/follow`,
-        { method: 'POST' }
-      );
-      updateCurrentUser(res.user);
+      const res = await apiRequest<{
+        following: boolean;
+        user?: User;
+        userFollowing?: string[];
+        targetFollowers?: string[];
+      }>(`/api/users/${targetUserId}/follow`, { method: 'POST' });
+
+      if (res.user && res.user._id) {
+        updateCurrentUser(res.user);
+      } else if (Array.isArray(res.userFollowing)) {
+        updateCurrentUser({ ...user, following: res.userFollowing });
+      }
+
       setMatchingUsers((prev) =>
         prev.map((m) => {
           if (m._id !== targetUserId) return m;
-          const nextFollowers = res.following
-            ? Array.from(new Set([...m.followers, user._id]))
-            : m.followers.filter((id) => id !== user._id);
+          const nextFollowers = Array.isArray(res.targetFollowers)
+            ? res.targetFollowers
+            : res.following
+              ? Array.from(new Set([...m.followers, user._id]))
+              : m.followers.filter((id) => id !== user._id);
           return { ...m, followers: nextFollowers };
         })
       );
