@@ -158,6 +158,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const updateCurrentUser = useCallback((nextUser: User) => {
+    if (!nextUser || !nextUser._id) return;
     setUser(nextUser);
   }, []);
 
