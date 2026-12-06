@@ -261,7 +261,9 @@ userRouter.post('/:id/follow', requireAuth, (req, res, next) => {
     db.state.users = db.state.users.map((u) => {
       if (u._id === currentUserId) return { ...u, following: nextFollowing };
       if (u._id === targetUser._id) return { ...u, followers: nextFollowers };
-      const updatedCurrentUser = { ...currentUser, following: nextFollowing };
+       return u;
+    });
+    const updatedCurrentUser = { ...currentUser, following: nextFollowing };
     const updatedTargetUser = { ...targetUser, followers: nextFollowers };
 
     db.state.users = db.state.users.map((u) => {
